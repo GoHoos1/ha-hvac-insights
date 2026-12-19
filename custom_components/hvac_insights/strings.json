@@ -24,7 +24,13 @@
           "watts": "Typical running watts",
           "price": "Cost per kWh",
           "mobile": "notify.mobile_app service",
-          "persistent": "Persistent"
+          "persistent": "Persistent",
+          "crawl": "Crawlspace temperature",
+          "rain": "Precipitation rate (in/h)",
+          "history_days": "Recorder lookback on first import (0–31 days)",
+          "reference_date": "Reference start (YYYY-MM-DD)",
+          "service_date": "Maintenance date (YYYY-MM-DD)",
+          "service_note": "Maintenance performed"
         }
       }
     },
@@ -56,7 +62,13 @@
           "watts": "Typical running watts",
           "price": "Cost per kWh",
           "mobile": "notify.mobile_app service",
-          "persistent": "Persistent"
+          "persistent": "Persistent",
+          "crawl": "Crawlspace temperature",
+          "rain": "Precipitation rate (in/h)",
+          "history_days": "Recorder lookback on first import (0–31 days)",
+          "reference_date": "Reference start (YYYY-MM-DD)",
+          "service_date": "Maintenance date (YYYY-MM-DD)",
+          "service_note": "Maintenance performed"
         }
       }
     }

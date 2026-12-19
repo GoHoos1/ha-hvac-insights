@@ -5,10 +5,25 @@ from homeassistant.helpers import selector
 FIELDS = {"thermostat":"climate","equipment":["Heat pump","Dual fuel","Geothermal","Gas","Oil","Propane","Resistance","Mini split","AC","Other"],"inside":"sensor","outside":"sensor","return":"sensor","supply":"sensor","rooms":"multi","aux":"binary_sensor","stage":"sensor","power":"sensor","tonight":"sensor","tomorrow":"sensor","humidity":"sensor","wind":"sensor","solar":"sensor","threshold":70,"limit":120,"watts":0,"price":0,"mobile":"text","persistent":True}
 
 
+FIELDS.update(crawl="sensor",rain="sensor",history_days=0,reference_date="text",service_date="text",service_note="text")
+
+
+def valid_date(value):
+    from datetime import date
+    try:
+        return date.fromisoformat(value).isoformat()
+    except ValueError as err:
+        raise vol.Invalid("Use YYYY-MM-DD") from err
+
+
 def schema():
     fields={}
     for name, kind in FIELDS.items():
-        if isinstance(kind,list):
+        if name=="history_days":
+            fields[vol.Optional(name,default=0)]=vol.All(vol.Coerce(int),vol.Range(min=0,max=31))
+        elif name in ("reference_date","service_date"):
+            fields[vol.Optional(name)]=valid_date
+        elif isinstance(kind,list):
             fields[vol.Required(name)] = vol.In(kind)
         elif isinstance(kind,str):
             key=vol.Required(name) if name=="thermostat" else vol.Optional(name)

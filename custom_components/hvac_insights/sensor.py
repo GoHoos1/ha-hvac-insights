@@ -9,7 +9,7 @@ async def async_setup_entry(hass,entry,async_add_entities):
 
 class Metric(SensorEntity):
     _attr_should_poll=False
-    _unrecorded_attributes=frozenset({"trace","days","cycles","table","alerts","rooms"})
+    _unrecorded_attributes=frozenset({"health","trace","days","cycles","table","alerts","rooms"})
 
     def __init__(self,entry,k,u):
         self.data=entry.runtime_data[0]
@@ -35,4 +35,4 @@ class Metric(SensorEntity):
         if self.k!="detail":
             return None
         d=self.data
-        return dict(d["view"],trace=d["trace"][-180::3],cycles=d["cycles"][-20:],days=dict(list(sorted(d["days"].items()))[-31:]),alerts=d.get("alerts",[])[:6])
+        return dict(d["view"],trace=d["trace"][-1:-181:-3][::-1],cycles=d["cycles"][-20:],days=dict(list(sorted(d["days"].items()))[-31:]),alerts=d.get("alerts",[])[:6])

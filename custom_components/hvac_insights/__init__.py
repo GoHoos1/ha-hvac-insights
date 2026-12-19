@@ -6,6 +6,7 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.util import dt
 from .model import learn
+from .analytics import collect,report
 
 DOMAIN="hvac_insights"
 _LOGGER=logging.getLogger(__name__)
@@ -25,7 +26,26 @@ async def async_setup_entry(hass,entry):
     if data.get("signature")!=signature:
         data.pop("models",None)
         data.pop("run",None)
+        data.pop("evidence",None)
         data["signature"]=signature
+    evidence=data.setdefault("evidence",{})
+    if cfg.get("history_days") and cfg.get("inside") and not evidence.get("imported"):
+        from homeassistant.components.recorder import get_instance
+        from .history import backfill
+        try:
+            imported=await get_instance(hass).async_add_executor_job(backfill,hass,cfg,dt.utcnow())
+            if imported.get("minutes"):
+                imported["events"]=evidence.get("events",[])
+                data["evidence"]=evidence=imported
+                await store.async_save(data)
+        except Exception:
+            _LOGGER.exception("History import failed, continuing live monitoring")
+    if cfg.get("service_date") and cfg.get("service_note"):
+        event=[cfg["service_date"],cfg["service_note"][:100]]
+        evidence.setdefault("event_times",{})[event[0]]=int(dt.start_of_local_day(dt.parse_date(event[0])).timestamp())
+        if event not in evidence.setdefault("events",[]):
+            evidence["events"].append(event)
+    anchor=int(dt.start_of_local_day(dt.parse_date(cfg["reference_date"])).timestamp()) if cfg.get("reference_date") else 0
 
     async def tick(now):
         missing=[]
@@ -74,8 +94,13 @@ async def async_setup_entry(hass,entry):
                  aux=aux.state=="on" if aux and aux.state in ("on","off") else None,
                  stage=stage.state if stage and stage.state in ("stage 1","stage 2","emergency heat") and mode in ("heating","cooling") else None,
                  kw=kw,missing=missing,rooms={s:read(s) for s in cfg.get("rooms",[])},
-                 **{k:read(cfg.get(k),False) for k in ("wind","solar","humidity")})
+                 **{k:read(cfg.get(k),False) for k in ("wind","solar","humidity","rain")})
+        x.update(hour=dt.as_local(now).hour,crawl=read(cfg.get("crawl")))
         view=learn(data,x,cfg)
+        collect(evidence,x)
+        args=(evidence,x["t"],anchor)
+        view["health"]=await hass.async_add_executor_job(report,*args)
+        view["issues"].extend(view["health"]["flags"])
         store.async_delay_save(lambda:data,55) if now.minute%5==0 else None
         async_dispatcher_send(hass,uid)
         if view["issues"]!=data.get("issues",[]):

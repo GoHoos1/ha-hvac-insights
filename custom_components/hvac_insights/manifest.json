@@ -1,1 +1,1 @@
-{"domain":"hvac_insights","name":"HVAC Insights","version":"0.1.0","config_flow":true,"codeowners":["@GoHoos1"],"documentation":"https://github.com/GoHoos1/ha-hvac-insights","iot_class":"local_polling","dependencies":["persistent_notification"]}
+{"domain":"hvac_insights","name":"HVAC Insights","version":"0.2.0","config_flow":true,"codeowners":["@GoHoos1"],"documentation":"https://github.com/GoHoos1/ha-hvac-insights","iot_class":"local_polling","dependencies":["persistent_notification","recorder"]}
