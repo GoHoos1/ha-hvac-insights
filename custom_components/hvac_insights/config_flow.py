@@ -5,7 +5,7 @@ from homeassistant.helpers import selector
 FIELDS = {"thermostat":"climate","equipment":["Heat pump","Dual fuel","Geothermal","Gas","Oil","Propane","Resistance","Mini split","AC","Other"],"inside":"sensor","outside":"sensor","return":"sensor","supply":"sensor","rooms":"multi","aux":"binary_sensor","stage":"sensor","power":"sensor","tonight":"sensor","tomorrow":"sensor","humidity":"sensor","wind":"sensor","solar":"sensor","threshold":70,"limit":120,"watts":0,"price":0,"mobile":"text","persistent":True}
 
 
-FIELDS.update(crawl="sensor",rain="sensor",history_days=0,reference_date="text",service_date="text",service_note="text")
+FIELDS.update(crawl_rh="sensor",crawl="sensor",rain="sensor",history_days=0,reference_date="text",service_date="text",service_note="text")
 
 
 def schema():

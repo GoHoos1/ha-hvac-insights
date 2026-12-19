@@ -5,9 +5,9 @@ from homeassistant.util import dt
 from .analytics import KEYS,replay
 
 
-def backfill(hass,cfg,end):
+def backfill(hass,cfg,end,weather_only=False):
     ids={i:cfg[k] for i,k in enumerate(KEYS) if cfg.get(k)}
-    result={}
+    result={"weather_only":weather_only}
     start=end-timedelta(days=cfg["history_days"])
     while start<end:
         stop=min(end,start+timedelta(days=1))

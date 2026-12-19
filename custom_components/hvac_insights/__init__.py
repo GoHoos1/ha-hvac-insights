@@ -6,6 +6,7 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.util import dt
 from .model import learn
+from .environment import summarize
 from .analytics import collect,report
 
 DOMAIN="hvac_insights"
@@ -27,6 +28,7 @@ async def async_setup_entry(hass,entry):
         data.pop("models",None)
         data.pop("run",None)
         data.pop("evidence",None)
+        data.pop("shadow",None)
         data["signature"]=signature
     evidence=data.setdefault("evidence",{})
     if cfg.get("history_days") and cfg.get("inside") and not evidence.get("imported"):
@@ -47,6 +49,18 @@ async def async_setup_entry(hass,entry):
             evidence["events"].append(event)
     anchor=int(dt.start_of_local_day(dt.parse_date(cfg["reference_date"])).timestamp()) if cfg.get("reference_date") else 0
 
+    if "shadow" not in data and cfg.get("history_days") and cfg.get("inside"):
+        from homeassistant.components.recorder import get_instance
+        from .history import backfill
+        try:
+            replayed=await get_instance(hass).async_add_executor_job(backfill,hass,cfg,dt.utcnow(),True)
+            if replayed.get("records"):
+                data["shadow"]=replayed
+                await store.async_save(data)
+        except Exception:
+            _LOGGER.exception("Weather replay unavailable")
+    shadow=data.setdefault("shadow",{})
+    cache={}
     async def tick(now):
         missing=[]
         def state(key):
@@ -96,8 +110,19 @@ async def async_setup_entry(hass,entry):
                  kw=kw,missing=missing,rooms={s:read(s) for s in cfg.get("rooms",[])},
                  **{k:read(cfg.get(k),False) for k in ("wind","solar","humidity","rain")})
         x.update(hour=dt.as_local(now).hour,crawl=read(cfg.get("crawl")))
+        sun=hass.states.get("sun.sun")
+        if sun and sun.state in ("above_horizon","below_horizon"):
+            x.update(elevation=sun.attributes.get("elevation"),azimuth=sun.attributes.get("azimuth"))
+        x["crawl_rh"]=read(cfg.get("crawl_rh"),False)
         view=learn(data,x,cfg)
         collect(evidence,x)
+        collect(shadow,x)
+        records=shadow.get("records",[])
+        stamp=records[-1][0] if records else 0
+        if cache.get("stamp")!=stamp:
+            cache["result"]=await hass.async_add_executor_job(summarize,{"records":records[-1200:]},dt.DEFAULT_TIME_ZONE)
+            cache["stamp"]=stamp
+        view["environment"]=cache["result"]
         args=(evidence,x["t"],anchor)
         view["health"]=await hass.async_add_executor_job(report,*args)
         view["issues"].extend(view["health"]["flags"])

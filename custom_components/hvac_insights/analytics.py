@@ -1,4 +1,8 @@
 """Minute coverage and independent, dated cycle evidence. Fahrenheit internally."""
+if __package__:
+    from .environment import observe,context
+else:
+    from environment import observe,context
 from statistics import median
 from datetime import datetime, timezone
 import math
@@ -17,6 +21,7 @@ def collect(a,x):
     p=a.get("prev")
     if p and t<=p["t"]:
         return
+    observe(a,x)
     if m not in MODES:
         a.pop("prev",None)
         a.pop("run",None)
@@ -46,9 +51,10 @@ def collect(a,x):
                     count=a.setdefault("counts",{}).setdefault(b,[0,0,0])
                     count[MODES.index(p["mode"])]+=1
                     record=[run["start"],p["mode"],b,med(2),rate,round(duration,1),run["hour"]]+[med(i+3) for i in range(len(ENV))]
+                    record.extend(run.get("extra",[]))
                     a.setdefault("records",[]).append(record)
                     del a["records"][:-25000]
-        run=a["run"]=dict(start=t,first=x["inside"],hour=x["hour"],partial=gap or p["inside"] is None,rows=[],special=False)
+        run=a["run"]=dict(extra=context(a,x),start=t,first=x["inside"],hour=x["hour"],partial=gap or p["inside"] is None,rows=[],special=False)
     split=None
     if m!="idle" and None not in (x.get("supply"),x.get("return")):
         split=(x["supply"]-x["return"])*(-1 if m=="cooling" else 1)
@@ -133,7 +139,7 @@ def report(a,now,anchor=0):
     return dict(balance=balance,comparisons=comparisons,coverage=coverage,curves=curves,flags=flags,anchor=anchor,
                 imported=a.get("imported","Off"),events=a.get("events",[])[-20:])
 
-KEYS=("thermostat","inside","return","supply","outside","crawl","solar","wind","rain","humidity","aux","stage")
+KEYS=("thermostat","inside","return","supply","outside","crawl","solar","wind","rain","humidity","aux","stage","crawl_rh")
 
 
 def replay(a,events,start,end,tz=timezone.utc):
@@ -157,7 +163,7 @@ def replay(a,events,start,end,tz=timezone.utc):
             else:
                 try:
                     val=float(v)
-                    x[k]=val if math.isfinite(val) and t-when<7200 else None
+                    x[k]=val if math.isfinite(val) and (t-when<7200 or (a.get("weather_only") and k in ("rain","solar") and val==0 and t-values.get("wind",(0,None))[0]<900 and values.get("wind",(0,None))[1] not in (None,"unknown","unavailable"))) else None
                 except (ValueError,TypeError):
                     x[k]=None
         collect(a,x)

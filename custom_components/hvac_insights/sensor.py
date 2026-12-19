@@ -9,7 +9,7 @@ async def async_setup_entry(hass,entry,async_add_entities):
 
 class Metric(SensorEntity):
     _attr_should_poll=False
-    _unrecorded_attributes=frozenset({"health","trace","days","cycles","table","alerts","rooms"})
+    _unrecorded_attributes=frozenset({"environment","health","trace","days","cycles","table","alerts","rooms"})
 
     def __init__(self,entry,k,u):
         self.data=entry.runtime_data[0]

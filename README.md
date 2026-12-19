@@ -1,4 +1,4 @@
-# HVAC Insights 0.2.1 · preview
+# HVAC Insights 0.3.0 · preview
 Add GoHoos1/ha-hvac-insights as an integration in Home Assistant Marketplace, install and restart. Add HVAC Insights under Devices & services. Install GoHoos1/ha-hvac-insights-card separately. The integration never commands a thermostat.
 
 ## Coverage and health
@@ -9,3 +9,8 @@ Recorder import is opt-in (1–31 days) and requires an independent indoor senso
 Time is accumulated by nearest 5°F. Counted intervals need 10 minutes, continuous indoor readings and no flagged special operation. Duct split uses samples after the first five minutes. Each band locks its first six positive paired cycles. Rolling split uses up to 60, recent uses up to 12 subsequent pairs within 14 days. Compare within five hours of day and context tolerances of 20 humidity points, 6 mph, 250 W/m², 0.01 in/h and 6°F where available. Missing context weakens comparisons. Reference and recent rate and duty are descriptive, not causal. Balance point requires a measured zero crossing. Service comparison uses matching conditions up to two weeks either side, excluding service day.
 
 Alert requires at least six matched cycles over three UTC days, recent evidence and 75% below reference by at least 10% or three median absolute deviations, whichever is greater. A performance warning cannot identify a leak or establish COP. No safety controls. Run python test_model.py and python test_health.py.
+
+## Environment · experimental
+The Environment tab compares completed intervals using outdoor temperature alone and standardized ridge regression with weather. Errors are mean absolute errors on the final quarter of observed dates (minimum two days). Requires at least 24 observations over five days, 16 training and five test intervals. Temperature is bucketed. Rolling exposures precede cycle start, while median weather comes from the cycle itself. This is retrospective, not a forecast. Missing features are imputed using training averages or excluded under 70% coverage. Weights do not establish causation. Existing health alerts are independent.
+
+Use °F or °C sensors, humidity %, solar W/m², rain in/h and wind mph. Weather replay uses the configured lookback separately. Historical zero solar/rain readings can carry forward with recent wind reports. Sun position and sunset timing accumulate live. Wet means positive median rain or positive preceding hourly accumulation. Dark means zero measured irradiance. Frost risk is a humidity and temperature heuristic. Coverage filters show interval counts only. No cloud processing.
