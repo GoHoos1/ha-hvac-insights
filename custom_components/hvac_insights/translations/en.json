@@ -1,0 +1,64 @@
+{
+  "title": "HVAC Insights",
+  "config": {
+    "step": {
+      "user": {
+        "data": {
+          "thermostat": "Thermostat",
+          "equipment": "Equipment",
+          "inside": "Inside",
+          "outside": "Outside",
+          "return": "Return",
+          "supply": "Supply",
+          "rooms": "Rooms",
+          "aux": "Aux heat active",
+          "stage": "Stage status",
+          "power": "Power",
+          "tonight": "Forecast low tonight",
+          "tomorrow": "Tomorrow mean temperature",
+          "humidity": "Humidity",
+          "wind": "Wind",
+          "solar": "Solar",
+          "threshold": "Low split threshold (%)",
+          "limit": "Long cycle (min)",
+          "watts": "Typical running watts",
+          "price": "Cost per kWh",
+          "mobile": "notify.mobile_app service",
+          "persistent": "Persistent"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Thermostat already monitored"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "thermostat": "Thermostat",
+          "equipment": "Equipment",
+          "inside": "Inside",
+          "outside": "Outside",
+          "return": "Return",
+          "supply": "Supply",
+          "rooms": "Rooms",
+          "aux": "Aux heat active",
+          "stage": "Stage status",
+          "power": "Power",
+          "tonight": "Forecast low tonight",
+          "tomorrow": "Tomorrow mean temperature",
+          "humidity": "Humidity",
+          "wind": "Wind",
+          "solar": "Solar",
+          "threshold": "Low split threshold (%)",
+          "limit": "Long cycle (min)",
+          "watts": "Typical running watts",
+          "price": "Cost per kWh",
+          "mobile": "notify.mobile_app service",
+          "persistent": "Persistent"
+        }
+      }
+    }
+  }
+}

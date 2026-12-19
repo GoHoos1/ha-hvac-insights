@@ -1,1 +1,8 @@
-# ha-hvac-insights
+# HVAC Insights · 0.1.0 development preview
+Private, local monitoring only. Copy custom_components/hvac_insights to the HA configuration custom_components directory, restart, add HVAC Insights, then select a climate entity with hvac_action. Use a separate entry per thermostat. Attach the companion card to the Monitor entity. Removing an entry deletes its learning history. Back up before installation.
+
+Choose temperature sensors in F or C. Internal model and card use F. Room sensors are for comparison. Outdoor temperature selects the nearest 5 F band. Missing primary inputs trigger an alert after five samples. Stage sensor accepts stage 1, stage 2 or emergency heat. Optional binary auxiliary sensor takes precedence over inference. Use a dedicated W or kW power sensor for measured consumption. Prices use local currency per kWh. Weather inputs must already exist in HA.
+
+Minute sampling can miss brief runs. Gaps over 100 seconds are excluded. Median and median absolute deviation summarize up to 60 qualifying cycles per band. Confidence describes coverage only. Relative split is a temperature comparison, not COP. Weather projections assume fixed conditions. Possible auxiliary and defrost are heuristics. Never rely on these for safety. Alerts fire hvac_insights_alert and optional mobile and persistent notifications.
+
+Run python test_model.py at repository root. Verify setup, reload, restart, missing inputs, alert recovery and dashboard on a staging HA instance before production. Remove the entry and files to roll back.
