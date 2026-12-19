@@ -8,21 +8,13 @@ FIELDS = {"thermostat":"climate","equipment":["Heat pump","Dual fuel","Geotherma
 FIELDS.update(crawl="sensor",rain="sensor",history_days=0,reference_date="text",service_date="text",service_note="text")
 
 
-def valid_date(value):
-    from datetime import date
-    try:
-        return date.fromisoformat(value).isoformat()
-    except ValueError as err:
-        raise vol.Invalid("Use YYYY-MM-DD") from err
-
-
 def schema():
     fields={}
     for name, kind in FIELDS.items():
         if name=="history_days":
             fields[vol.Optional(name,default=0)]=vol.All(vol.Coerce(int),vol.Range(min=0,max=31))
         elif name in ("reference_date","service_date"):
-            fields[vol.Optional(name)]=valid_date
+            fields[vol.Optional(name)]=selector.selector({"date": {}})
         elif isinstance(kind,list):
             fields[vol.Required(name)] = vol.In(kind)
         elif isinstance(kind,str):

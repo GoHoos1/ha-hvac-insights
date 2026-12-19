@@ -1,4 +1,4 @@
-# HVAC Insights 0.2.0 · preview
+# HVAC Insights 0.2.1 · preview
 Add GoHoos1/ha-hvac-insights as an integration in Home Assistant Marketplace, install and restart. Add HVAC Insights under Devices & services. Install GoHoos1/ha-hvac-insights-card separately. The integration never commands a thermostat.
 
 ## Coverage and health
